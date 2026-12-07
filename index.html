@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Maison Sauvage · стилисты</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:16px/1.4 Manrope,system-ui,-apple-system,sans-serif;color:#f4efe6;display:grid;place-items:center;
+background:radial-gradient(1200px 600px at 20% -10%,#3a2a18 0,transparent 60%),radial-gradient(900px 500px at 110% 110%,#1d2b22 0,transparent 55%),#0d0c0a}
+form{width:min(380px,90vw);padding:34px 28px;border:1px solid #ffffff1f;border-radius:22px;background:#ffffff0a;
+backdrop-filter:blur(14px);box-shadow:0 30px 80px #0008;text-align:center;animation:in .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(18px) scale(.98)}}
+.k{letter-spacing:.32em;font-size:11px;color:#c9a76a;text-transform:uppercase}
+h1{font:600 30px/1.1 Georgia,serif;margin:10px 0 6px;background:linear-gradient(90deg,#f4efe6,#d9b77a);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{margin:0 0 22px;color:#bdb4a5;font-size:14px}
+input{width:100%;padding:14px 16px;border-radius:12px;border:1px solid #ffffff2a;background:#0008;color:#fff;font:inherit;outline:none;transition:border .2s}
+input:focus{border-color:#c9a76a}
+button{margin-top:12px;width:100%;padding:14px;border:0;border-radius:12px;font:800 15px Manrope,system-ui;cursor:pointer;
+color:#1a1206;background:linear-gradient(90deg,#e8c98a,#c9a76a);transition:transform .15s,filter .2s}
+button:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.e{min-height:20px;margin-top:10px;font-size:13px;color:#ff9a8a}
+</style></head><body>
+<form id="f" autocomplete="on">
+<div class="k">Maison Sauvage</div>
+<h1>База стилистов</h1>
+<p>Страница закрыта. Введите пароль.</p>
+<input id="p" type="password" placeholder="Пароль" autocomplete="current-password" autofocus>
+<button>Открыть</button>
+<div class="e" id="e"></div>
+</form>
+<script>
+const SALT="TYmTKP/3U2xEE+dKftlvkw==",ITER=300000,WR="EJvbtRYPSseg7QbstppEqsQZXXtsqWZrJqqB634Iv1pOYuT3N5UGUMGv+yAIe6WUnhmIjs63YIk171NT3CUQBQVv9lI8m4Wz",PAGE="p.bin";
+const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function open_(ckb){const ck=await crypto.subtle.importKey('raw',u8(ckb),'AES-GCM',false,['decrypt']);
+const r=await fetch(PAGE,{cache:'no-store'});const buf=new Uint8Array(await r.arrayBuffer());
+const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},ck,buf.slice(12)));
+document.open();document.write(html);document.close()}
+async function tryPw(pw){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.trim().toLowerCase()),'PBKDF2',false,['deriveKey']);
+const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(SALT),iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+try{const b=u8(WR);const t=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));return new TextDecoder().decode(t)}catch(e){return null}}
+(async()=>{try{const s=localStorage.getItem('stb_ck');if(s){await open_(s);return}}catch(e){localStorage.removeItem('stb_ck')}})();
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();const E=document.getElementById('e');E.textContent='Проверяю…';
+const ck=await tryPw(document.getElementById('p').value);if(!ck){E.textContent='Пароль не подошёл';return}
+try{localStorage.setItem('stb_ck',ck)}catch(e){}E.textContent='';try{await open_(ck)}catch(e){E.textContent='Не открылось, обновите страницу'}};
+</script></body></html>
